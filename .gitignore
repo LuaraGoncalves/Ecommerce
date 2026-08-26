@@ -1,0 +1,15 @@
+target/
+dist/
+node_modules/
+.angular/
+.vite/
+
+.env
+.env.local
+
+*.log
+*.tmp
+*.class
+
+frontend/dist/
+backend/target/

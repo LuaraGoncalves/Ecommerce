@@ -1,0 +1,51 @@
+spring:
+  application:
+    name: sellnow
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:h2:mem:sellnow;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1}
+    driverClassName: ${SPRING_DATASOURCE_DRIVER:org.h2.Driver}
+    username: ${SPRING_DATASOURCE_USERNAME:sa}
+    password: ${SPRING_DATASOURCE_PASSWORD:password}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      repositories:
+        enabled: false
+  cache:
+    type: ${CACHE_TYPE:simple}
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+
+jwt:
+  secret: ${JWT_SECRET:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+  expiration: 86400000 # 1 day
+
+server:
+  port: ${SERVER_PORT:8080}
+
+sellnow:
+  admin:
+    username: ${SELLNOW_ADMIN_USERNAME:admin}
+    email: ${SELLNOW_ADMIN_EMAIL:admin@sellnow.com}
+    password: ${SELLNOW_ADMIN_PASSWORD:admin123}
+  events:
+    exchange: sellnow.events
+    order-created-routing-key: orders.created
