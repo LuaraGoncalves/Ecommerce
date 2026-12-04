@@ -7,10 +7,11 @@ export default defineConfig({
   server: {
     port: 3000,
     proxy: {
-        '/api': {
-            target: 'http://localhost:8080',
-            changeOrigin: true
-        }
-    }
-  }
+      '/api': {
+        // Use API_URL para apontar para outra porta (ex.: API_URL=http://localhost:8081)
+        target: process.env.API_URL || 'http://localhost:8080',
+        changeOrigin: true,
+      },
+    },
+  },
 })

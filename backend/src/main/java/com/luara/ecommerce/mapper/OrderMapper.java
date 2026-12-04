@@ -18,6 +18,7 @@ public class OrderMapper {
                 .toList();
         return new OrderResponseDTO(
                 order.getId(),
+                order.getUser().getUsername(),
                 order.getStatus().name(),
                 order.getPaymentStatus().name(),
                 order.getTotal(),
@@ -28,6 +29,6 @@ public class OrderMapper {
 
     private OrderItemResponseDTO toItemDto(OrderItem item) {
         BigDecimal subtotal = item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
-        return new OrderItemResponseDTO(item.getProductName(), item.getQuantity(), item.getUnitPrice(), subtotal);
+        return new OrderItemResponseDTO(item.getProduct().getId(), item.getProductName(), item.getQuantity(), item.getUnitPrice(), subtotal);
     }
 }

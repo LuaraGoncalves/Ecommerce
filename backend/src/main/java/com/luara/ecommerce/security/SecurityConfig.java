@@ -2,6 +2,8 @@ package com.luara.ecommerce.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
@@ -17,8 +19,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
 
 @Configuration
 @EnableWebSecurity
@@ -39,7 +39,7 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
         .authorizeHttpRequests(auth -> auth
             // Rotas públicas
-            .requestMatchers("/").permitAll()
+            .requestMatchers("/", "/error").permitAll()
             .requestMatchers("/api/auth/**").permitAll()
             .requestMatchers("/h2-console/**").permitAll()
             .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
@@ -55,6 +55,9 @@ public class SecurityConfig {
             .requestMatchers(HttpMethod.POST, "/api/categories/**").hasRole("ADMIN")
             .requestMatchers(HttpMethod.PUT, "/api/categories/**").hasRole("ADMIN")
 
+            .requestMatchers(HttpMethod.GET, "/api/orders").hasRole("ADMIN")
+            .requestMatchers(HttpMethod.PATCH, "/api/orders/*/status").hasRole("ADMIN")
+
             // Compra
             .requestMatchers("/api/cart/**").hasAnyRole("USER", "ADMIN")
             .requestMatchers("/api/orders/**").hasAnyRole("USER", "ADMIN")
@@ -62,6 +65,9 @@ public class SecurityConfig {
 
             // Qualquer outra rota precisa estar autenticada
             .anyRequest().authenticated()
+                )
+                .exceptionHandling(exceptions -> exceptions
+                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
                 )
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)

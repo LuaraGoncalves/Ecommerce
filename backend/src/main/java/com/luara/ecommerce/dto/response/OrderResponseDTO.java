@@ -6,6 +6,7 @@ import java.util.List;
 
 public record OrderResponseDTO(
         Long id,
+        String customer,
         String status,
         String paymentStatus,
         BigDecimal total,

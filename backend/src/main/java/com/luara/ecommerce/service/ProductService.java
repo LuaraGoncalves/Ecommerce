@@ -1,6 +1,7 @@
 package com.luara.ecommerce.service;
 
 import com.luara.ecommerce.dto.request.ProductRequestDTO;
+import com.luara.ecommerce.dto.response.ProductPageDTO;
 import com.luara.ecommerce.dto.response.ProductResponseDTO;
 import com.luara.ecommerce.entity.Category;
 import com.luara.ecommerce.entity.Product;
@@ -22,6 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class ProductService {
 
     private final ProductRepository productRepository;
@@ -35,9 +37,16 @@ public class ProductService {
     }
 
     @Cacheable(value = "products", key = "{#search, #categoryId, #minPrice, #maxPrice, #onlyActive, #pageable.pageNumber, #pageable.pageSize, #pageable.sort}")
-    public Page<ProductResponseDTO> findAll(String search, Long categoryId, BigDecimal minPrice, BigDecimal maxPrice, Boolean onlyActive, Pageable pageable) {
-        return productRepository.findAll(filters(search, categoryId, minPrice, maxPrice, onlyActive), pageable)
+    public ProductPageDTO findAll(String search, Long categoryId, BigDecimal minPrice, BigDecimal maxPrice, Boolean onlyActive, Pageable pageable) {
+        Page<ProductResponseDTO> page = productRepository.findAll(filters(search, categoryId, minPrice, maxPrice, onlyActive), pageable)
                 .map(productMapper::toDto);
+        return new ProductPageDTO(
+                new ArrayList<>(page.getContent()),
+                page.getNumber(),
+                page.getSize(),
+                page.getTotalElements(),
+                page.getTotalPages()
+        );
     }
 
     public ProductResponseDTO findById(Long id) {

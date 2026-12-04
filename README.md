@@ -1,6 +1,39 @@
-# SellNow
+# Cera & Tela (SellNow)
 
-SellNow é um projeto de e-commerce em camadas com Spring Boot, React, PostgreSQL, Redis e RabbitMQ.
+Loja virtual de velas, aromatizadores e kits de autocuidado. Projeto de e-commerce em camadas com Spring Boot, React, PostgreSQL, Redis e RabbitMQ.
+
+## Funcionalidades
+
+Loja (cliente):
+
+- Vitrine com busca, filtro por categoria e faixa de preço, ordenação e paginação.
+- Página de detalhe do produto com escolha de quantidade.
+- Carrinho: adicionar, alterar quantidade (respeitando o estoque) e remover itens.
+- Checkout com pagamento simulado; o estoque só é baixado quando o pagamento é aprovado.
+- "Meus pedidos" com histórico e status de cada compra.
+- Cadastro, login e volta automática para a página onde a pessoa estava.
+
+Painel administrativo (`/admin`, apenas `ROLE_ADMIN`):
+
+- Indicadores: faturamento, total de pedidos, pedidos aguardando envio e produtos com estoque baixo.
+- Produtos: criar, editar, ocultar/reativar.
+- Categorias: criar e editar.
+- Pedidos: listar todos, filtrar por status e mudar o status (Pago → Enviado → Entregue). Cancelar um pedido devolve os itens ao estoque.
+
+## Endpoints principais
+
+| Método | Rota | Acesso |
+| --- | --- | --- |
+| POST | `/api/auth/register`, `/api/auth/login` | público (retorna `token`, `username`, `roles`) |
+| GET | `/api/products`, `/api/products/{id}`, `/api/categories` | público |
+| POST/PUT/DELETE | `/api/products/**`, POST/PUT `/api/categories/**` | admin |
+| GET | `/api/cart` | logado |
+| POST | `/api/cart/items` | logado |
+| PUT/DELETE | `/api/cart/items/{itemId}` | logado |
+| POST | `/api/orders/checkout` | logado |
+| GET | `/api/orders/me` | logado |
+| GET | `/api/orders` | admin |
+| PATCH | `/api/orders/{id}/status` | admin |
 
 ## Arquitetura
 
@@ -30,6 +63,15 @@ npm install
 npm run dev
 ```
 
+Se a API estiver em outra porta, defina `API_URL` antes de rodar o frontend (ex.: `API_URL=http://localhost:8081`).
+
+Testes do backend:
+
+```bash
+cd backend
+mvn test
+```
+
 Docker:
 
 ```bash
@@ -53,4 +95,4 @@ Simulador de pagamento:
 - Qualquer cartão terminado em `0000` é recusado.
 - Os outros cartões são aprovados.
 
-Observação: os produtos iniciais ficam no Flyway para a loja abrir com uma vitrine de exemplo. Eles podem ser removidos ou trocados por dados reais quando houver cadastro administrativo.
+Observação: os produtos iniciais ficam no Flyway para a loja abrir com uma vitrine de exemplo. Eles podem ser trocados por dados reais pelo painel administrativo.

@@ -1,20 +1,10 @@
 package com.luara.ecommerce.dto.response;
 
-public class AuthResponseDTO {
-    private String token;
+import java.util.List;
 
-    public AuthResponseDTO() {
-    }
-
-    public AuthResponseDTO(String token) {
-        this.token = token;
-    }
-
-    public String getToken() {
-        return token;
-    }
-
-    public void setToken(String token) {
-        this.token = token;
-    }
+public record AuthResponseDTO(
+        String token,
+        String username,
+        List<String> roles
+) {
 }

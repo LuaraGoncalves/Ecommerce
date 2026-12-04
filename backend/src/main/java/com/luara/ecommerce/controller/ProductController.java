@@ -1,10 +1,10 @@
 package com.luara.ecommerce.controller;
 
 import com.luara.ecommerce.dto.request.ProductRequestDTO;
+import com.luara.ecommerce.dto.response.ProductPageDTO;
 import com.luara.ecommerce.dto.response.ProductResponseDTO;
 import com.luara.ecommerce.service.ProductService;
 import jakarta.validation.Valid;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
@@ -34,7 +34,7 @@ public class ProductController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<ProductResponseDTO>> getAllProducts(
+    public ResponseEntity<ProductPageDTO> getAllProducts(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) Long categoryId,
             @RequestParam(required = false) BigDecimal minPrice,

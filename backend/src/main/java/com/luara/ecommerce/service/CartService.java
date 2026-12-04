@@ -19,6 +19,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class CartService {
 
     private final CartRepository cartRepository;
@@ -31,6 +32,7 @@ public class CartService {
         this.userRepository = userRepository;
     }
 
+    @Transactional
     public CartResponseDTO getCart(String username) {
         return toDto(getOrCreateCart(username));
     }
@@ -63,6 +65,21 @@ public class CartService {
                 );
         cart.touch();
         return toDto(cartRepository.save(cart));
+    }
+
+    @Transactional
+    public CartResponseDTO updateItemQuantity(String username, Long itemId, Integer quantity) {
+        Cart cart = getOrCreateCart(username);
+        CartItem item = cart.getItems().stream()
+                .filter(cartItem -> cartItem.getId().equals(itemId))
+                .findFirst()
+                .orElseThrow(() -> new ResourceNotFoundException("Item do carrinho não encontrado."));
+        if (quantity > item.getProduct().getStockQuantity()) {
+            throw new BusinessException("Estoque insuficiente. Disponível: " + item.getProduct().getStockQuantity() + ".");
+        }
+        item.setQuantity(quantity);
+        cart.touch();
+        return toDto(cart);
     }
 
     @Transactional

@@ -17,6 +17,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Service
@@ -56,8 +57,7 @@ public class AuthService {
 
         userRepository.save(user);
 
-        String jwtToken = jwtService.generateToken(UserDetailsImpl.build(user));
-        return new AuthResponseDTO(jwtToken);
+        return toResponse(user);
     }
 
     public AuthResponseDTO login(LoginRequestDTO request) {
@@ -67,8 +67,15 @@ public class AuthService {
 
         User user = userRepository.findByUsername(request.getUsername())
                 .orElseThrow(() -> new ResourceNotFoundException("Usuário não encontrado."));
-        String jwtToken = jwtService.generateToken(UserDetailsImpl.build(user));
+        return toResponse(user);
+    }
 
-        return new AuthResponseDTO(jwtToken);
+    private AuthResponseDTO toResponse(User user) {
+        String jwtToken = jwtService.generateToken(UserDetailsImpl.build(user));
+        List<String> roles = user.getRoles().stream()
+                .map(role -> role.getName().name())
+                .sorted()
+                .toList();
+        return new AuthResponseDTO(jwtToken, user.getUsername(), roles);
     }
 }
