@@ -10,6 +10,7 @@ import com.luara.ecommerce.entity.Product;
 import com.luara.ecommerce.event.DomainEventPublisher;
 import com.luara.ecommerce.event.OrderCreatedEvent;
 import com.luara.ecommerce.exception.BusinessException;
+import com.luara.ecommerce.exception.ResourceNotFoundException;
 import com.luara.ecommerce.mapper.OrderMapper;
 import com.luara.ecommerce.payment.PaymentGateway;
 import com.luara.ecommerce.payment.PaymentResult;
@@ -87,11 +88,41 @@ public class OrderService {
         return orderMapper.toDto(savedOrder);
     }
 
+    @Transactional(readOnly = true)
     public List<OrderResponseDTO> myOrders(String username) {
         return orderRepository.findByUserOrderByCreatedAtDesc(
                         userRepository.findByUsername(username).orElseThrow(() -> new BusinessException("Usuário não encontrado."))
                 ).stream()
                 .map(orderMapper::toDto)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<OrderResponseDTO> allOrders() {
+        return orderRepository.findAllByOrderByCreatedAtDesc().stream()
+                .map(orderMapper::toDto)
+                .toList();
+    }
+
+    @Transactional
+    public OrderResponseDTO updateStatus(Long orderId, String newStatus) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Pedido não encontrado."));
+
+        Order.Status status;
+        try {
+            status = Order.Status.valueOf(newStatus.trim().toUpperCase());
+        } catch (IllegalArgumentException ex) {
+            throw new BusinessException("Status inválido: " + newStatus + ".");
+        }
+
+        if (order.getStatus() == Order.Status.CANCELLED) {
+            throw new BusinessException("Pedido cancelado não pode mudar de status.");
+        }
+        if (status == Order.Status.CANCELLED) {
+            order.getItems().forEach(item -> stockService.increaseStock(item.getProduct().getId(), item.getQuantity()));
+        }
+        order.setStatus(status);
+        return orderMapper.toDto(order);
     }
 }

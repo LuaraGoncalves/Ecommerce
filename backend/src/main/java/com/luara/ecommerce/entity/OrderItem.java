@@ -46,6 +46,10 @@ public class OrderItem {
         return id;
     }
 
+    public Product getProduct() {
+        return product;
+    }
+
     public String getProductName() {
         return productName;
     }

@@ -23,7 +23,7 @@ import java.util.List;
 public class Order {
 
     public enum Status {
-        CREATED, PAID, PAYMENT_FAILED, CANCELLED
+        CREATED, PAID, SHIPPED, DELIVERED, PAYMENT_FAILED, CANCELLED
     }
 
     public enum PaymentStatus {

@@ -51,7 +51,7 @@ class ProductServiceTest {
 
         when(productRepository.findAll(any(Specification.class), any(PageRequest.class))).thenReturn(new PageImpl<>(List.of(product)));
 
-        assertThat(service.findAll("ser", null, null, null, true, PageRequest.of(0, 8)).getContent())
+        assertThat(service.findAll("ser", null, null, null, true, PageRequest.of(0, 8)).content())
                 .hasSize(1)
                 .first()
                 .extracting(ProductResponseDTO::name)

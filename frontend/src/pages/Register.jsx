@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { api, saveToken } from '../api';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { api, errorMessage } from '../api';
+import { useStore } from '../context/StoreContext';
 
 const Register = () => {
   const [formData, setFormData] = useState({
@@ -11,6 +12,8 @@ const Register = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+  const { login } = useStore();
 
   const handleChange = (e) => {
     setFormData({
@@ -25,19 +28,19 @@ const Register = () => {
     setError('');
     try {
       const response = await api.post('/auth/register', formData);
-      saveToken(response.data.token);
-      navigate('/');
+      login(response.data);
+      navigate(location.state?.from || '/', { replace: true });
     } catch (err) {
-      setError(err.response?.data?.error || 'Não foi possível criar a conta');
+      setError(errorMessage(err, 'Não foi possível criar a conta.'));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <main className="mx-auto grid min-h-screen max-w-6xl items-center gap-8 px-5 py-10 md:grid-cols-2">
+    <main className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-6xl items-center gap-8 px-5 py-10 md:grid-cols-2">
       <section className="rounded-3xl border border-[#dfd5c2] bg-white p-6 shadow-sm sm:p-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#31573f]">SellNow</p>
+        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#31573f]">Cera & Tela</p>
         <h2 className="mt-3 font-serif text-4xl">Criar sua conta</h2>
         <p className="mt-2 text-sm text-[#766a58]">Crie uma conta para montar seu carrinho e finalizar compras.</p>
 
@@ -45,11 +48,12 @@ const Register = () => {
 
         <form className="mt-6" onSubmit={handleSubmit}>
         <div className="mb-4">
-          <label className="mb-2 block text-sm font-semibold text-[#2f2a22]">
+          <label className="mb-2 block text-sm font-semibold text-[#2f2a22]" htmlFor="username">
             Usuário
           </label>
           <input
             type="text"
+            id="username"
             name="username"
             value={formData.username}
             onChange={handleChange}
@@ -59,11 +63,12 @@ const Register = () => {
           />
         </div>
         <div className="mb-4">
-          <label className="mb-2 block text-sm font-semibold text-[#2f2a22]">
+          <label className="mb-2 block text-sm font-semibold text-[#2f2a22]" htmlFor="email">
             Email
           </label>
           <input
             type="email"
+            id="email"
             name="email"
             value={formData.email}
             onChange={handleChange}
@@ -73,16 +78,18 @@ const Register = () => {
           />
         </div>
         <div className="mb-6">
-          <label className="mb-2 block text-sm font-semibold text-[#2f2a22]">
+          <label className="mb-2 block text-sm font-semibold text-[#2f2a22]" htmlFor="password">
             Senha
           </label>
           <input
             type="password"
+            id="password"
             name="password"
             value={formData.password}
             onChange={handleChange}
             className="w-full rounded-full border border-[#dfd5c2] px-4 py-3 outline-none focus:ring-2"
-            placeholder="Crie uma senha"
+            placeholder="Mínimo de 6 caracteres"
+            minLength={6}
             required
           />
         </div>
@@ -94,7 +101,7 @@ const Register = () => {
           {loading ? 'Criando...' : 'Criar conta'}
         </button>
         <p className="mt-5 text-center text-sm text-[#766a58]">
-          Já tem conta? <Link className="font-semibold text-[#31573f] underline-offset-4 hover:underline" to="/login">Entrar</Link>
+          Já tem conta? <Link className="font-semibold text-[#31573f] underline-offset-4 hover:underline" to="/login" state={location.state}>Entrar</Link>
         </p>
       </form>
       </section>
@@ -107,7 +114,7 @@ const Register = () => {
         />
         <div className="p-8">
           <h1 className="font-serif text-4xl">Comece sua compra</h1>
-          <p className="mt-3 text-[#f4ead8]">Salve seu acesso, monte o carrinho e teste o pagamento simulado com segurança.</p>
+          <p className="mt-3 text-[#f4ead8]">Salve seu acesso, monte o carrinho e acompanhe cada pedido.</p>
         </div>
       </section>
     </main>

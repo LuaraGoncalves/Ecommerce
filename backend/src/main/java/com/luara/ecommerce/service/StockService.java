@@ -31,4 +31,10 @@ public class StockService {
         product.setStockQuantity(product.getStockQuantity() - quantity);
         return product;
     }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void increaseStock(Long productId, Integer quantity) {
+        productRepository.findByIdForUpdate(productId)
+                .ifPresent(product -> product.setStockQuantity(product.getStockQuantity() + quantity));
+    }
 }
